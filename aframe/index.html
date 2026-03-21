@@ -6,6 +6,67 @@
     <meta name="description" content="Basic example for Point Cloud component."></meta>
     <script src="https://aframe.io/releases/1.7.1/aframe.min.js"></script>
     <script src="js/aframe-pointcloud-component.js"></script>
+    <script>
+      AFRAME.registerComponent('gui-button', {
+        schema: {
+          text: {type: 'string', default: 'Button'},
+          bgColor: {type: 'color', default: '#333'},
+          hoverColor: {type: 'color', default: '#fff'},
+          width: {type: 'number', default: 1.2},
+          height: {type: 'number', default: 0.3}
+        },
+        init: function () {
+          var data = this.data;
+          var el = this.el;
+
+          // Background plane
+          var bg = document.createElement('a-plane');
+          bg.setAttribute('width', data.width);
+          bg.setAttribute('height', data.height);
+          bg.setAttribute('color', data.bgColor);
+          bg.setAttribute('class', 'clickable');
+          el.appendChild(bg);
+
+          // Text
+          var txt = document.createElement('a-text');
+          txt.setAttribute('value', data.text);
+          txt.setAttribute('align', 'center');
+          txt.setAttribute('color', '#fff');
+          txt.setAttribute('width', 3);
+          txt.setAttribute('position', '0 0 0.01');
+          el.appendChild(txt);
+
+          // Hover
+          bg.addEventListener('mouseenter', function () {
+            bg.setAttribute('color', data.hoverColor);
+          });
+          bg.addEventListener('mouseleave', function () {
+            bg.setAttribute('color', data.bgColor);
+          });
+        }
+      });
+
+      AFRAME.registerComponent('rotate-btn', {
+        schema: {axis: {type: 'string'}, angle: {type: 'number'}},
+        init: function () {
+          var data = this.data;
+          this.el.addEventListener('click', function () {
+            var pc = document.querySelector('#pointcloud');
+            var rot = pc.getAttribute('rotation');
+            rot[data.axis] += data.angle;
+            pc.setAttribute('rotation', rot);
+          });
+        }
+      });
+
+      AFRAME.registerComponent('reset-btn', {
+        init: function () {
+          this.el.addEventListener('click', function () {
+            document.querySelector('#pointcloud').setAttribute('rotation', {x: -90, y: 45, z: 0});
+          });
+        }
+      });
+    </script>
   </head>
   <body>
     <a-scene>
@@ -22,6 +83,7 @@
 
       <!-- Sculpt point cloud -->
       <a-pointcloud
+        id="pointcloud"
         scale="0.12 0.12 0.12"
         position="0 1.2 -2.5"
         rotation="-90 45 0"
@@ -29,9 +91,33 @@
         size="0.012">
       </a-pointcloud>
 
+      <!-- Control Panel -->
+      <a-entity id="panel" position="-2.2 1.8 -3" rotation="0 25 0">
+        <!-- Panel background -->
+        <a-plane width="1.6" height="2.8" color="#072B73" opacity="0.85" side="double"></a-plane>
+
+        <!-- Title -->
+        <a-text value="Rotation Control" align="center" color="#ffffff" width="2.5"
+                position="0 1.1 0.01"></a-text>
+
+        <a-entity gui-button="text:X +; bgColor:#e05050" rotate-btn="axis:x; angle:15" position="0 0.7 0.01"></a-entity>
+        <a-entity gui-button="text:X -; bgColor:#c03030" rotate-btn="axis:x; angle:-15" position="0 0.35 0.01"></a-entity>
+        <a-entity gui-button="text:Y +; bgColor:#50e050" rotate-btn="axis:y; angle:15" position="0 0.0 0.01"></a-entity>
+        <a-entity gui-button="text:Y -; bgColor:#30c030" rotate-btn="axis:y; angle:-15" position="0 -0.35 0.01"></a-entity>
+        <a-entity gui-button="text:Z +; bgColor:#5050e0" rotate-btn="axis:z; angle:15" position="0 -0.7 0.01"></a-entity>
+        <a-entity gui-button="text:Z -; bgColor:#3030c0" rotate-btn="axis:z; angle:-15" position="0 -1.05 0.01"></a-entity>
+      </a-entity>
+
       <!-- Camera rig -->
-      <a-entity position="0 1.6 0">
-        <a-camera look-controls wasd-controls></a-camera>
+      <a-entity id="cameraRig" position="0 1.6 0">
+        <a-camera look-controls wasd-controls>
+          <a-cursor fuse="false"
+                    raycaster="objects: .clickable"
+                    color="#ffffff"
+                    position="0 0 -1"
+                    geometry="primitive: ring; radiusInner: 0.005; radiusOuter: 0.01">
+          </a-cursor>
+        </a-camera>
       </a-entity>
     </a-scene>
   </body>
