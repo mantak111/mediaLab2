@@ -22,3 +22,7 @@ There are many open source alternatives to build virtual reality application. On
   - You can try to use Apache: https://www.raspberrypi.org/documentation/remote-access/web-server/apache.md 
   - Tomcat: http://androidsrc.net/installing-tomcat8-raspberry-pi-3/ 
   - HFS: http://www.rejetto.com/hfs/ or any other server.
+
+# Browser tests
+  - Tested on Brave v1.88.132 (Mar 14, 2026), Fedora 43 (Linux)
+  - Tested on Firefox 148.0.2, Fedora 43 (Linux)
