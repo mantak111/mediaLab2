@@ -59,10 +59,25 @@
         }
       });
 
+      AFRAME.registerComponent('move-btn', {
+        schema: {axis: {type: 'string'}, delta: {type: 'number'}},
+        init: function () {
+          var data = this.data;
+          this.el.addEventListener('click', function () {
+            var pc = document.querySelector('#pointcloud');
+            var pos = pc.getAttribute('position');
+            pos[data.axis] += data.delta;
+            pc.setAttribute('position', pos);
+          });
+        }
+      });
+
       AFRAME.registerComponent('reset-btn', {
         init: function () {
           this.el.addEventListener('click', function () {
-            document.querySelector('#pointcloud').setAttribute('rotation', {x: -90, y: 45, z: 0});
+            var pc = document.querySelector('#pointcloud');
+            pc.setAttribute('rotation', {x: -90, y: 45, z: 0});
+            pc.setAttribute('position', {x: 0, y: 1.2, z: -2.5});
           });
         }
       });
@@ -106,6 +121,21 @@
         <a-entity gui-button="text:Y -; bgColor:#30c030" rotate-btn="axis:y; angle:-15" position="0 -0.35 0.01"></a-entity>
         <a-entity gui-button="text:Z +; bgColor:#5050e0" rotate-btn="axis:z; angle:15" position="0 -0.7 0.01"></a-entity>
         <a-entity gui-button="text:Z -; bgColor:#3030c0" rotate-btn="axis:z; angle:-15" position="0 -1.05 0.01"></a-entity>
+      </a-entity>
+
+      <!-- Position Panel -->
+      <a-entity id="move-panel" position="2.2 1.8 -3" rotation="0 -25 0">
+        <a-plane width="1.6" height="2.8" color="#073B53" opacity="0.85" side="double"></a-plane>
+
+        <a-text value="Position Control" align="center" color="#ffffff" width="2.5"
+                position="0 1.1 0.01"></a-text>
+
+        <a-entity gui-button="text:X +; bgColor:#e05050" move-btn="axis:x; delta:0.2" position="0 0.7 0.01"></a-entity>
+        <a-entity gui-button="text:X -; bgColor:#c03030" move-btn="axis:x; delta:-0.2" position="0 0.35 0.01"></a-entity>
+        <a-entity gui-button="text:Y +; bgColor:#50e050" move-btn="axis:y; delta:0.2" position="0 0.0 0.01"></a-entity>
+        <a-entity gui-button="text:Y -; bgColor:#30c030" move-btn="axis:y; delta:-0.2" position="0 -0.35 0.01"></a-entity>
+        <a-entity gui-button="text:Z +; bgColor:#5050e0" move-btn="axis:z; delta:0.2" position="0 -0.7 0.01"></a-entity>
+        <a-entity gui-button="text:Z -; bgColor:#3030c0" move-btn="axis:z; delta:-0.2" position="0 -1.05 0.01"></a-entity>
       </a-entity>
 
       <!-- Camera rig -->
